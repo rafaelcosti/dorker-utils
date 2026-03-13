@@ -23,3 +23,22 @@ aws --endpoint-url=http://localhost:4566 sns subscribe \
     --notification-endpoint $QUEUE_ARN
 
 echo "Setup finalizado! SNS agora envia para SQS."
+
+#!/bin/bash
+
+# Nome do bucket para o seu projeto Karz/GearSport
+BUCKET_NAME="telemetria-bucket"
+
+echo "Configurando S3 no LocalStack..."
+
+# 1. Criar o Bucket
+awslocal s3 mb s3://$BUCKET_NAME
+
+# 2. Criar um arquivo de teste rápido (opcional)
+echo "{\"vin\": \"TEST12345\", \"status\": \"online\"}" > /tmp/vehicle_init.json
+
+# 3. Upload de arquivos para o bucket
+# Se você tiver arquivos em uma pasta local, pode mapeá-la e dar um 'cp' aqui
+awslocal s3 cp /tmp/vehicle_init.json s3://$BUCKET_NAME/initial-configs/config.json
+
+echo "Bucket S3 '$BUCKET_NAME' criado e populado com sucesso!"

@@ -15,6 +15,7 @@ services:
     volumes:
       - "./infra-data:/var/lib/localstack"
       - "/var/run/docker.sock:/var/run/docker.sock"
+      - "./aws-setup:/etc/localstack/init/ready.d"
 
   postgres-rds:
     container_name: postgres_db
