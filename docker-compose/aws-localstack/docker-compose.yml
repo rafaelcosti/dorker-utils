@@ -1,0 +1,38 @@
+version: '4'
+
+services:
+  localstack:
+    container_name: localstack_aws
+    image: localstack/localstack:latest
+    ports:
+      - "127.0.0.1:4566:4566"            # Edge Port (Single Point of Entry)
+      - "127.0.0.1:4510-4559:4510-4559"  # External services port range
+    environment:
+      - SERVICES=sns,sqs,eks,rds,s3      # Definindo os serviços explicitamente
+      - DEBUG=1
+      - DOCKER_HOST=unix:///var/run/docker.sock
+      - AWS_DEFAULT_REGION=us-east-1
+    volumes:
+      - "./infra-data:/var/lib/localstack"
+      - "/var/run/docker.sock:/var/run/docker.sock"
+
+  postgres-rds:
+    container_name: postgres_db
+    image: postgres:15-alpine
+    environment:
+      - POSTGRES_USER=user
+      - POSTGRES_PASSWORD=password
+      - POSTGRES_DB=dev_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  redis:
+    container_name: cache_redis
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+
+volumes:
+  pgdata:
